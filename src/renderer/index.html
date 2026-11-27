@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>Meeting Overlay</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <span class="grip" title="Перетащить">⠿</span>
+      <button id="btn-listen" class="listen" title="Старт / стоп (Ctrl+Shift+R)"><span class="dot"></span><span id="listen-label">Слушать</span></button>
+      <div class="meters">
+        <span class="meter" title="Микрофон (Я)"><b id="lvl-me"></b></span>
+        <span class="meter them" title="Звук собеседника"><b id="lvl-them"></b></span>
+      </div>
+      <div class="modes" title="Режим (Ctrl+Shift+M)">
+        <button data-mode="simple">Разговор</button>
+        <button data-mode="interview">Собеседование</button>
+      </div>
+      <div class="modes langs" title="Язык встречи (Ctrl+Shift+L)">
+        <button data-lang="ru">RU</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <span class="drag"></span>
+      <button class="icon zoom" id="btn-zoom-out" title="Мельче (Ctrl+Shift+−)">A−</button>
+      <button class="icon zoom" id="btn-zoom-in" title="Крупнее (Ctrl+Shift+=)">A+</button>
+      <button class="icon" id="btn-transcript" title="Стенограмма">☰</button>
+      <button class="icon" id="btn-context" title="Контекст встречи">📄</button>
+      <button class="icon" id="btn-settings" title="Настройки">⚙</button>
+      <button class="icon" id="btn-hide" title="Скрыть (Ctrl+Shift+O)">–</button>
+      <button class="icon close" id="btn-quit" title="Выход">✕</button>
+    </header>
+
+    <main class="grid">
+      <section class="col them">
+        <div class="col-head">
+          <span class="who">Разговор</span>
+          <span id="them-live" class="live hidden">говорит…</span>
+        </div>
+        <div class="card">
+          <div id="them-text" class="text big feed"></div>
+        </div>
+        <div class="card soft">
+          <span class="tag">RU</span>
+          <div id="them-tr" class="text feed"></div>
+        </div>
+      </section>
+
+      <section class="col me">
+        <div class="col-head">
+          <span class="who">Я</span>
+          <span id="sugg-status" class="live hidden">думаю…</span>
+          <span class="spacer"></span>
+        </div>
+        <div class="card accent">
+          <div id="say" class="text big feed"></div>
+        </div>
+        <div class="card soft">
+          <span class="tag">RU</span>
+          <div id="say-ru" class="text feed"></div>
+        </div>
+        <div id="tip" class="tip hidden"></div>
+      </section>
+    </main>
+
+    <section id="panel-transcript" class="panel hidden">
+      <div class="panel-head">
+        <h3>Стенограмма</h3>
+        <span class="spacer"></span>
+        <button id="btn-clear">Очистить</button>
+        <button class="icon" data-close>✕</button>
+      </div>
+      <div id="transcript" class="transcript"></div>
+    </section>
+
+    <section id="panel-context" class="panel hidden">
+      <div class="panel-head">
+        <div class="modes tabs">
+          <button data-tab="profile" class="active">Мой профиль</button>
+          <button data-tab="vacancy">Вакансия</button>
+          <button data-tab="rules">Правила</button>
+          <button data-tab="notes">Заметки к встрече</button>
+        </div>
+        <span id="tab-hint" class="muted small">резюме, цифры, истории и ответы HR — суфлёр опирается только на это</span>
+        <span class="spacer"></span>
+        <button class="icon" data-close>✕</button>
+      </div>
+      <div class="context-body">
+        <textarea id="profile" spellcheck="false"></textarea>
+        <textarea id="rules" class="hidden" spellcheck="false"></textarea>
+        <div id="vacancy-tab" class="vacancy-tab hidden">
+          <div class="row">
+            <input id="s-companyUrl" placeholder="Сайт компании, например https://company.com.au" />
+            <button id="btn-research" class="research">🔎 Изучить компанию</button>
+          </div>
+          <div class="vacancy-cols">
+            <textarea id="vacancy" spellcheck="false" placeholder="Вставьте сюда текст вакансии: обязанности, требования, о компании…"></textarea>
+            <textarea id="company" spellcheck="false" placeholder="Здесь появится справка о компании: чем занимаются, продукты, новости, о чём спросят, что спросить вам. Можно править."></textarea>
+          </div>
+        </div>
+        <textarea id="notes" class="hidden" placeholder="С кем встреча, о чём, цели, важные факты и цифры на сегодня…"></textarea>
+        <div class="files">
+          <label class="check profile"><input type="checkbox" id="s-useProfile" /> <span>Профиль и правила — на собеседованиях<br /><span id="profile-info" class="muted small"></span></span></label>
+          <button id="btn-add-files">+ Загрузить файлы</button>
+          <span class="muted small">.txt .md .csv .json …</span>
+          <ul id="files"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-settings" class="panel hidden">
+      <div class="panel-head">
+        <h3>Настройки</h3>
+        <span class="spacer"></span>
+        <button class="icon" data-close>✕</button>
+      </div>
+      <div class="settings">
+        <label>Подсказки генерирует
+          <select id="s-provider">
+            <option value="claude">Claude (Anthropic)</option>
+            <option value="openai">GPT (OpenAI)</option>
+          </select>
+        </label>
+        <label>Claude — подсказки <input id="s-claudeModel" /></label>
+        <label>Claude — перевод <input id="s-claudeTranslateModel" /></label>
+        <label>Модель GPT <input id="s-openaiModel" /></label>
+        <label>Порог голоса <input id="s-threshold" type="range" min="0.003" max="0.05" step="0.001" /></label>
+        <label>Различение голосов <input id="s-voiceThreshold" type="range" min="0.5" max="0.9" step="0.02" title="Левее — реже заводит нового собеседника, правее — чаще" /></label>
+        <label>Непрозрачность фона <input id="s-opacity" type="range" min="0.05" max="1" step="0.05" /></label>
+        <label class="check"><input type="checkbox" id="s-autoSuggest" /> Автоподсказка, когда собеседник договорил</label>
+        <label class="check"><input type="checkbox" id="s-translate" /> Переводить реплики собеседника</label>
+        <label class="check"><input type="checkbox" id="s-hideFromCapture" /> Скрывать при демонстрации экрана</label>
+        <p class="muted small keys">
+          Ctrl+Shift+O — показать/скрыть · Ctrl+Shift+Space — подсказка · Ctrl+Shift+R — старт/стоп ·
+          Ctrl+Shift+M — режим · Ctrl+Shift+L — язык RU/EN · Ctrl+Shift+= / − — масштаб · Ctrl+Shift+X — окно кликабельно целиком
+        </p>
+      </div>
+    </section>
+
+    <div id="start" class="start hidden">
+      <div class="start-title">Какая встреча?</div>
+      <div class="start-grid">
+        <button data-start="simple:ru"><b>Разговор</b><span>по-русски · коллеги</span></button>
+        <button data-start="simple:en"><b>Разговор</b><span>English · преподаватель</span></button>
+        <button data-start="interview:ru"><b>Собеседование</b><span>по-русски</span></button>
+        <button data-start="interview:en"><b>Собеседование</b><span>English</span></button>
+      </div>
+      <textarea id="start-notes" rows="2" placeholder="О чём встреча (необязательно): с кем, тема, цели, что важно… — суфлёр учтёт это в подсказках"></textarea>
+      <button class="start-cancel" id="start-cancel">Отмена</button>
+    </div>
+
+    <div id="resize" class="resize" title="Потяните, чтобы изменить размер"></div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

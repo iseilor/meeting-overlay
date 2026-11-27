@@ -1,0 +1,19 @@
+{
+  "name": "meeting-overlay",
+  "version": "0.1.0",
+  "description": "Оверлей-суфлёр для встреч на русском и английском (Claude / GPT)",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.1.0",
+    "dotenv": "^18.0.9",
+    "openai": "^7.43.0",
+    "sherpa-onnx-node": "^1.13.8"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0"
+  }
+}

@@ -1,0 +1,20 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+npm-debug.log*
+
+# Локальные модели и бинарники Whisper скачиваются отдельно.
+whisper/bin/
+whisper/models/
+whisper/speaker/
+
+# Персональный контекст, вакансии и результаты встреч.
+context/*.md
+!context/README.md
+
+.idea/
+.vscode/
+dist/
+release/
